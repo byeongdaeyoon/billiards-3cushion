@@ -2694,5 +2694,22 @@ $('phNext').onclick=()=>{if(photoFiles.length&&photoReady()){photoIndex=(photoIn
 }
 })();
 </script>
+<script type="module">
+/* 원스토어 H5 SDK 연동 (1203) — 오목한수·장기한수와 같은 v1.1.0
+   원스토어 밖(일반 브라우저)에서는 연결만 건너뛰고 게임은 그대로 실행 */
+const SDK_VERSION = 'v1.1.0';
+(async () => {
+  try {
+    const { createSDK } = await import(`https://h5sdk.onestore.net/lib/${SDK_VERSION}/onestore-h5-sdk.min.js`);
+    const sdk = createSDK();
+    const info = await sdk.initializeAsync();
+    if (info && info.err) return;
+    sdk.setLoadingProgress(100);
+    await sdk.startGameAsync();
+  } catch (e) {
+    console.error('원스토어 SDK 연동 오류', e && e.reason, e && e.message);
+  }
+})();
+</script>
 </body>
 </html>
