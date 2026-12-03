@@ -174,6 +174,10 @@ body.stage #hintStat:empty{display:none}
   .mobile-game .main {grid-column:1;grid-row:1/span 2;margin:0}
   .mobile-game .mobile-dock {grid-column:2;grid-row:2}
 }
+/* 샷 판정 오른쪽 위 닫기·펼치기 (1203) */
+#judge{position:relative;padding-right:74px}
+#judgeClose{position:absolute;top:0;right:0;min-height:26px;padding:0 10px;font-size:12px;z-index:2}
+#judge.jfold>*:not(b:first-child):not(#judgeClose){display:none!important}
 </style>
 </head>
 <body class="mobile-game">
@@ -1456,6 +1460,16 @@ function downloadLog() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = mmdd() + '_샷기록.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   toast(`${list.length}줄을 내려받았어요. C:\\Auto_당구포지션\\샷기록 폴더에 넣어 두세요.`);
 }
+function addJudgeClose() {   // 샷 판정 오른쪽 맨 위 닫기·펼치기 버튼 (1203) — 닫으면 '샷 판정' 한 줄만 남음
+  const el = $('judge'); if (!el) return;
+  let fold = false; try { fold = localStorage.getItem('judgeFold') === '1'; } catch (e) {}
+  el.classList.toggle('jfold', fold);
+  let b = $('judgeClose');
+  if (!b) { b = document.createElement('button'); b.className = 'btn'; b.id = 'judgeClose'; el.appendChild(b); }
+  b.textContent = fold ? '▼ 펼치기' : '✕ 닫기';
+  b.onclick = (e) => { e.stopPropagation(); fold = !fold; try { localStorage.setItem('judgeFold', fold ? '1' : '0'); } catch (er) {} addJudgeClose(); };
+}
+setTimeout(addJudgeClose, 0);
 function renderJudge(j) {
   const el = $('judge');
   if (!j) return;
@@ -1467,7 +1481,7 @@ function renderJudge(j) {
     if (j.foul) h += `<span class="chip no">${COLN[j.foulCol]} 맞음 · 파울</span>`;
     h += j.scored ? '<b style="color:#7be37b;margin-left:4px">= 득점 1점</b>' : `<b style="color:#ff8a9a;margin-left:4px">= 실패 (${j.reason})</b>`;
     h += `<span id="recent">최근: ${S.recent.map((r, i) => `${'①②③'[i]} ${r}`).join(' ')}</span>`;
-    el.innerHTML = h; addRetry(j); return;
+    el.innerHTML = h; addRetry(j); addJudgeClose(); return;
   }
   h += j.c1 ? `<span class="chip ok" style="background:${j.c1 && j.c1[0] === 'r' ? '#7a1d2a' : j.c1 === 'y' ? '#6b5a10' : '#5a6170'}">${COLN[j.c1]} ✓</span>` : '<span class="chip no">1적구 ✗</span>';
   h += ' →';
@@ -1478,7 +1492,7 @@ function renderJudge(j) {
   h += j.scored ? '<b style="color:#7be37b;margin-left:4px">= 득점 1점</b>' : `<b style="color:#ff8a9a;margin-left:4px">= 실패 (${j.reason})</b>`;
   const rec = S.recent.map((r, i) => `${'①②③'[i]} ${r}`).join(' ');
   h += `<span id="recent">최근: ${rec}</span>`;
-  el.innerHTML = h; addRetry(j);
+  el.innerHTML = h; addRetry(j); addJudgeClose();
 }
 function finishShot() {
   S.phase = 'aim';
